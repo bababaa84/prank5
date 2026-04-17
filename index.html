@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Access</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: #ff0000;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .terminal {
+      width: 90%;
+      max-width: 800px;
+      border: 2px solid #ff0000;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 30px #ff0000;
+    }
+    .header {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 15px;
+      text-shadow: 0 0 10px #ff0000;
+    }
+    .log {
+      height: 180px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .bar-container {
+      margin: 20px 0;
+    }
+    .bar {
+      width: 100%;
+      height: 25px;
+      background: #330000;
+      border: 1px solid #ff0000;
+      position: relative;
+    }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff0000, #ff5555);
+      transition: width 0.3s linear;
+    }
+    .percent {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .final {
+      display: none;
+      text-align: center;
+      font-size: 28px;
+      margin-top: 30px;
+      text-shadow: 0 0 15px #00ff00;
+    }
+    .matrix {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="terminal">
+    <div class="header">⚠️ SYSTEM BREACH DETECTED ⚠️</div>
+    
+    <div class="log" id="log"></div>
+    
+    <div class="bar-container">
+      <div class="bar">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="percent" id="percent">0%</div>
+    </div>
+    
+    <div class="final" id="final">
+ Linke tıkladığına pişman ol!<br>
+     
+    </div>
+  </div>
+
+  <canvas class="matrix" id="matrix"></canvas>
+
+  <script>
+    const logs = [
+      "Bağlantı kuruluyor...",
+      "Cihaz ele geçiriliyor...",
+      "Kamera erişimi sağlandı ✅",
+      "Hesaplar taranıyor...",
+      "Instagram • WhatsApp • Gmail • TikTok",
+      "Şifreler çözülüyor...",
+      "Veriler sunucuya yükleniyor..."
+    ];
+
+    let i = 0;
+    const logDiv = document.getElementById('log');
+    const progressBar = document.getElementById('progress');
+    const percentText = document.getElementById('percent');
+    const final = document.getElementById('final');
+
+    // Log yazdırma
+    function writeLog() {
+      if (i < logs.length) {
+        logDiv.innerHTML += `> ${logs[i]}<br>`;
+        logDiv.scrollTop = logDiv.scrollHeight;
+        i++;
+        setTimeout(writeLog, 1200);
+      }
+    }
+
+    // Progress bar
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 7 + 3;
+      if (progress > 100) progress = 100;
+      
+      progressBar.style.width = progress + '%';
+      percentText.textContent = Math.floor(progress) + '%';
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          final.style.display = 'block';
+          logDiv.innerHTML += `<span style="color:#00ff00">> İşlem tamamlandı. .</span>`;
+        }, 800);
+      }
+    }, 180);
+
+    writeLog();
+
+    // Matrix rain efekti (arka plan)
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const chars = "01アイウエオ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff0000';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let x = 0; x < drops.length; x++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, x * fontSize, drops[x] * fontSize);
+        
+        if (drops[x] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[x] = 0;
+        }
+        drops[x]++;
+      }
+    }
+    setInterval(draw, 35);
+  </script>
+</body>
+</html>
